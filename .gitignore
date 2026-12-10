@@ -1,0 +1,5 @@
+/board.prev
+/board.new
+/board.rollback
+/.board-tmp-*
+/.board-update/
