@@ -17,6 +17,14 @@ Museがバイナリを取得し、スキルとして組み込みます。
 - 生成したサイトを公開し、最終誘導はサイト上のリンクで行う
 - 各ページにPR表記が入る。英語ページ（JSONの `locale: "en-US"`）では右上に「Ad」バッジと本文冒頭の開示文が入り、通貨は `currency`（JPY / USD / EUR / GBP）で指定する
 
+## メルカリ管理（board mercari）
+出品の台帳管理ができます。自動出品・自動値下げはしません。
+- `./board mercari add --name 商品名 --price 3000` 出品を台帳に追加
+- `./board mercari list` 台帳を表示
+- `./board mercari stale` 14日以上動きがない出品と値下げ目安を表示
+- `./board mercari sold 商品名` 売却済みにして発送チェックを表示
+説明文と価格相場の下書きは、写真をMuseに送って作ります。
+
 ## はじめに（インストール）
 取得したら、`board` を実行する前に `./install.sh` を実行してください。
 
