@@ -20,8 +20,21 @@ case "$#:${1:-}" in
   *) echo "使い方: $0 [--auto]" >&2; exit 2 ;;
 esac
 
+# 本体の完全性を確認する（署名つき配布物一覧の SHA-256・大きさと一致するか）。
+# 一致しない本体には更新処理を委譲しない（自動適用もしない）。旧版向けの提案表示だけ行う。
+IDENTIFIED=0
+if bv_identify "$BOARD" "$STATE" "$DIR" "$(bv_platform)" > /dev/null; then
+  IDENTIFIED=1
+else
+  echo "警告: board の完全性を確認できませんでした（改変・破損の可能性）。更新処理は委譲せず、提案のみ行います。install.sh で入れ直してください" >&2
+  if [ "$MODE" = auto ]; then
+    echo "自動適用: 完全性を確認できないため行いません" >&2
+    exit 1
+  fi
+fi
+
 # board update に対応した版（0.2.0 以降）は、署名検証つきの本体の処理に任せる。
-if "$BOARD" --help 2> /dev/null | grep -q "board update"; then
+if [ "$IDENTIFIED" = 1 ] && "$BOARD" --help 2> /dev/null | grep -q "board update"; then
   exec "$BOARD" update "$MODE"
 fi
 

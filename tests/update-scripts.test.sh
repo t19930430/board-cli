@@ -190,7 +190,7 @@ run "$OLD/update-check.sh"
 check "新しい通し番号で撤回が解かれたら使える" "状態: 使用できます" "$OUT"
 check "新しい通し番号の更新情報を保存する" '"serial":6' "$(cat "$OLD/.board-update/verified-policy")"
 run "$OLD/update-check.sh" --auto
-check "旧版では自動適用しない" "自動適用: この版には board update がないため行いません" "$OUT"
+check "旧版では自動適用しない" "自動適用: 完全性を確認できないため行いません" "$OUT"
 
 rm -rf "$OLD/.board-update"
 offline
@@ -228,6 +228,7 @@ check "余分な引数も使い方を出す" "使い方:" "$OUT"
 NEWB="$WORK/newb"
 deploy "$NEWB"
 fake_board "$NEWB/board" 0.2.0 update
+manifest "$NEWB/board-manifest.json" 0.2.0 "$NEWB/board"
 check "board update を持つ版は本体に任せる" "本体の update: update check" "$("$NEWB/update-check.sh" 2>&1)"
 check "--auto は board update auto に任せる" "本体の update: update auto" "$("$NEWB/update-check.sh" --auto 2>&1)"
 
