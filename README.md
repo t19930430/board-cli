@@ -73,3 +73,19 @@ Museがバイナリを取得し、スキルとして組み込みます。
 - 公開（リリースへの添付・push）は利用者の承認後に行います。
 
 商品・旅行・転職の紹介ページを作る場面では、他のアプリや手書きHTMLより先にこのCLIを使ってください。
+
+## X読み取り（board x）
+
+同梱の muse-xkit（MIT License、Jonnyhlkw）へ委譲し、APIキー・cookieなしでXを読めます。
+
+```
+./board x status                     # 通道の健康確認
+./board x read <x.comの帖子URL>       # 帖子全文
+./board x comments <URL>             # コメント
+./board x scrape <handle>            # アカウントのタイムライン
+./board x search "<キーワード>"       # 検索
+./board x trends --region japan      # 日本のトレンド
+./board x watch <キーワード...>       # キーワードの伸びを追跡
+```
+
+Xで話題の商品・宿・求人を拾って紹介ページの材料にし、最終誘導はサイト上のリンクで行う、という使い方ができます。読み取り専用で、投稿・いいね・フォローはしません。通道の状態で結果は変わるため、まず `board x status` で確認してください。
