@@ -1,1 +1,1 @@
-{"version":"0.7.0","assets":[{"target":"x86_64-linux","name":"board-x86_64-linux","sha256":"c061e91d0443eafdbeaa3541ce8a6b6a37558d000922c2e1108c2058941eb1ff","size":2333480}]}
+{"version":"0.8.0","assets":[{"target":"x86_64-linux","name":"board-x86_64-linux","sha256":"44ea00effa90a15781d5d8cbf525b462b626a5c60e4186013191f54fef6a930b","size":2380928}]}
