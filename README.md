@@ -105,3 +105,12 @@ Museがバイナリを取得し、スキルとして組み込みます。
 ```
 
 Xで話題の商品・宿・求人を拾って紹介ページの材料にし、最終誘導はサイト上のリンクで行う、という使い方ができます。読み取り専用で、投稿・いいね・フォローはしません。通道の状態で結果は変わるため、まず `board x status` で確認してください。
+
+## 楽天ROOM（board room）
+商品選定の採点、紹介文の下書き、投稿台帳の管理ができます。自動投稿はしません。
+- `./board room select --input products.json --top 10 --season 夏` 商品候補を採点して順位付け
+- `./board room draft --name 便利グッズ --price 2480 --category キッチン` 紹介文の下書きを生成
+- `./board room add --name 便利グッズ --price 2480` 投稿を台帳に追加
+- `./board room list` 台帳と反応を表示
+- `./board room stale` 14日以上経った再投稿候補を表示
+- `./board room sold 便利グッズ` 完了にする
