@@ -15,7 +15,7 @@ Museがバイナリを取得し、スキルとして組み込みます。
 - Museが紹介内容をまとめ、汎用文のJSONを作る
 - board CLIが紹介ページHTMLを高速生成する
 - 生成したサイトを公開し、最終誘導はサイト上のリンクで行う
-- 各ページにPR表記が入る。英語ページ（JSONの `locale: "en-US"`）では右上に「Ad」バッジと本文冒頭の開示文が入り、通貨は `currency`（JPY / USD / EUR / GBP）で指定する
+- 各ページにPR表記が入る。英語ページ（JSONの `locale: "en-US"`）では右上に「Ad」バッジが入り、通貨は `currency`（JPY / USD / EUR / GBP）で指定する
 
 ## メルカリ管理（board mercari）
 出品の台帳管理ができます。自動出品・自動値下げはしません。
@@ -24,6 +24,14 @@ Museがバイナリを取得し、スキルとして組み込みます。
 - `./board mercari stale` 14日以上動きがない出品と値下げ目安を表示
 - `./board mercari sold 商品名` 売却済みにして発送チェックを表示
 説明文と価格相場の下書きは、写真をMuseに送って作ります。
+
+## クレカ明細の取り込み（board card）
+明細CSV・PDF、カード利用通知メール（.eml／テキスト／JSON）を取り込んで台帳化できます。銀行ログインは不要で、カード番号は保存しません（自動マスク）。
+- `./board card import 明細.csv` 明細を取り込む（UTF-8／Shift_JIS自動判定、重複は除外）
+- `./board card list` 取り込んだ取引を表示
+- `./board card summary 2026-12` 月別サマリー（利用先・カテゴリ別）
+- `./board card subscriptions` 定期課金・サブスクの検知
+明細ファイルや利用通知メールをMuseに渡して取り込んでもらう使い方もできます。`--lang en` で英語表示になります。
 
 ## はじめに（インストール）
 取得したら、`board` を実行する前に `./install.sh` を実行してください。
