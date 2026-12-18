@@ -1,10 +1,293 @@
-# board CLI
+# board CLI — five standalone apps for Muse
 
-A lightweight CLI used together with Muse. Paste this repository's GitHub
-link into Muse and say "install it" — Muse fetches the binary and wires it
-up as a skill.
+**Muse is brilliant at understanding you — and terrible at remembering
+exactly.** It forgets what eggs cost last week, which promises you made,
+and whether the total on a receipt actually adds up. board CLI is the
+other half: local ledgers that never forget, never round, and check every
+number, while Muse does the talking, reading, and judging.
 
-## Card statements (`board card`)
+It ships as **five standalone apps in one install**. Each has its own
+name, color, icon, ledger, and screen — use one, or use all five. There
+is no shared dashboard to learn and no account to create: each app stands
+on its own, and its screen is a single self-contained HTML file you can
+open, keep, or share as-is. Your data stays in local JSON ledgers on your
+machine. No accounts, no bank logins, no cloud.
+
+| App | Command | What it does for you |
+| --- | --- | --- |
+| 🧾 **Price Book** | `board receipt` | Snap receipts; know the cheapest store for everything you rebuy, and get flagged the week a price jumps. |
+| 🎙 **Promise Notes** | `board voice` | Speak; every promise and deadline is kept, searchable, and surfaced before it goes stale. |
+| 🗓 **Who's In?** | `board meet` | Organizing without the chase: see who hasn't replied, send the nudge, decide with reasons. |
+| 💧 **Leak Check** | `board leak` | Forgotten subscriptions, quiet hikes, double charges — annualized into one number: what leaks per year. |
+| 👁 **Change Watch** | `board watch` | Only the URLs you choose, checked only when you ask; only meaningful changes are reported. |
+
+**Museは理解が上手で、正確な記憶が苦手です。** 先週の卵の値段も、
+自分がした約束も、レシートの合計が合っているかも、覚えていません。
+board CLIはその相方です。忘れず、丸めず、全ての数字を照合する
+ローカル台帳をCLIが持ち、会話・読み取り・判断はClaudeが担います。
+
+中身は**独立した5つのアプリ**です。それぞれ名前・色・アイコン・台帳・
+画面が別で、1つだけでも全部でも使えます。共通ダッシュボードの使い方を
+覚える必要はなく、アカウント登録もありません。各アプリの画面は
+単体で完結するHTMLファイル1枚で、そのまま開く・保存する・渡すができます。
+データは手元のJSON台帳だけ。銀行ログインもクラウドも不要です。
+
+| アプリ | コマンド | できること |
+| --- | --- | --- |
+| 🧾 **底値帳** | `board receipt` | レシートを撮るだけで、店ごとの底値が残り、値上げした週に気づける |
+| 🎙 **約束メモ** | `board voice` | 話すだけで、約束と期限が残り、放置される前に出てくる |
+| 🗓 **幹事ノート** | `board meet` | 誰から返事が来ていないか名指しで分かり、催促文と確定判定まで |
+| 💧 **漏れチェック** | `board leak` | サブスク・値上げ・二重払いを年間換算し、「年いくら漏れているか」が分かる |
+| 👁 **変化ウォッチ** | `board watch` | 登録したURLだけ、確認したときだけ見て、意味のある変化だけ知らせる |
+
+## Install & your first 30 seconds / インストールと最初の30秒
+
+1. **Install:** paste this repository's GitHub link into Muse and say
+   **"install it"**. Muse fetches the binary and wires it up as a skill.
+   One install brings all five apps; you only ever open the ones you use.
+2. **Check it worked:** ask Muse to run `board --version`. You should see
+   something like `board-cli 0.9.0`. Then `board --help` — the top lists
+   the five apps. If either fails, tell Muse "boardが動くか確認して /
+   check that board runs" and let it fix the wiring; you never need to
+   build anything yourself.
+3. **Pick one app and start there.** Organizing something? `board meet`.
+   Curious what leaks? `board leak` — even with empty ledgers it tells
+   you what to import first instead of just showing zeros. Shopping?
+   Hand Muse a receipt photo (phrases below).
+4. **See an app's screen:** each app generates its own standalone screen.
+   Generate just the one you use and open it — it is complete by itself,
+   with its own name, color, and icon:
+
+```sh
+./board receipt view receipt.html   # Price Book / 底値帳
+./board voice view voice.html       # Promise Notes / 約束メモ
+./board meet view meet.html         # Who's In? / 幹事ノート
+./board leak view leak.html         # Leak Check / 漏れチェック
+./board watch view watch.html  # standalone Change Watch screen       # Change Watch / 変化ウォッチ
+```
+
+インストール: GitHubリンクをClaudeに貼って「install it」と言うだけです。
+1回のインストールで5アプリ全部が入り、使うものだけ開けば大丈夫です。
+成功確認は `board --version`（`board-cli 0.9.0` のように出ればOK）と
+`board --help`（冒頭に5アプリが並びます）。
+最初は1つ選んで始めてください。日程調整なら `board meet`、
+漏れが気になるなら `board leak`（台帳が空でも次に取り込むものを案内します）、
+買い物ならレシート写真をClaudeに渡すところから。
+画面はアプリごとに単体で生成でき、それぞれ名前・色・アイコンを持った
+完結した1枚として開けます。
+
+## Say this to Muse / Museにこう言え
+
+You never write JSON by hand. Muse reads and converts; the CLI checks the
+numbers and keeps the ledger. Copy-paste phrases that work, per app:
+
+JSONを手書きする必要はありません。読み取りと変換はClaude、照合と記録はCLI
+の分担です。アプリごとに、そのまま使える定型文:
+
+| App | Say this (English) | こう言え（日本語） |
+| --- | --- | --- |
+| 🧾 Price Book / 底値帳 | "Read this receipt photo, turn it into board receipt JSON, and import it. If the items don't add up to the total, show me the difference — don't fix it silently." | 「このレシート写真をboard receipt用のJSONにして取り込んで。品目合計と合計が合わない場合は差額を教えて、勝手に直さないで」 |
+| 🎙 Promise Notes / 約束メモ | "Transcribe this voice note, pull out every promise and deadline, and import it into board voice. Then show me `board voice todos`." | 「この音声を文字起こしして、約束と期限を全部抽出してboard voiceに取り込んで。そのあと未完了の約束を見せて」 |
+| 🗓 Who's In? / 幹事ノート | "Convert these chat replies into board meet answers (yes/maybe/no per candidate) and record them. Leave anyone ambiguous as pending and tell me who they are." | 「このLINEの返信をboard meetの回答（候補ごとに○△×）に変換して記録して。曖昧な人は保留のままにして、誰か教えて」 |
+| 💧 Leak Check / 漏れチェック | "Run `board leak` and tell me the yearly total first, then the biggest leaks in order with what to do about each." | 「board leakで年間の漏れ総額を先に出して、大きい順に次にやることと一緒に教えて」 |
+| 👁 Change Watch / 変化ウォッチ | "Register this URL in board watch and check it once now so the baseline is saved. Tell me only the meaningful changes." | 「このURLをboard watchに登録して、基準保存のために今1回checkして。意味のある変化だけ教えて」 |
+| Periodic checks / 定期確認 | "Every morning, run `board watch check`, `board meet pending`, and `board voice todos`, and only message me if something changed, someone is still silent near a deadline, or a promise is overdue." | 「毎朝、board watch check と board meet pending と board voice todos を確認して、変化があった時・期限が近いのに未回答の人がいる時・期限超過の約束がある時だけ教えて」 |
+
+---
+
+## 🧾 Price Book / 底値帳 (`board receipt`) — a standalone app
+
+**Just snap the receipt.** Muse reads the photo and structures the items;
+the CLI refuses any receipt whose items don't add up to the printed total
+(so a misread digit can never quietly poison your records), then builds
+your personal price book from what you *actually* paid.
+
+Before: "Eggs feel expensive lately." After, from three sample receipts:
+
+```text
+$ board receipt cheapest たまご
+「たまご」の底値（店別・最安順）
+  ドラッグB ★最安: 最安 ¥258（2026-12-12・卵 M 10玉・1個あたり¥25）／直近 ¥258
+  スーパーA: 最安 ¥298（2026-12-10・卵 M 10玉・1個あたり¥29）／直近 ¥318（2026-12-17）
+  → ドラッグBで買うと、いちばん高い直近価格より1回あたり¥60安い
+```
+
+¥60 a week on eggs alone is about ¥3,100 a year — and eggs are one line
+item. The ledger finds the same gap for milk, detergent, and everything
+else you buy on repeat, and flags it the week a store quietly raises a
+price 20%+ (`board receipt alerts`) instead of you noticing months later.
+
+```sh
+# Hand Muse a receipt photo; it writes receipts.json like:
+# {"store":"スーパーA","date":"2026-12-10","total":796,
+#  "items":[{"name":"卵 M 10玉","price":298,"category":"食品"}]}
+./board receipt import receipts.json        # files, several at once, or - for stdin
+./board receipt cheapest たまご              # floor price by store (name variants merged)
+./board receipt summary 2026-12             # month total vs last month, top items
+./board receipt alerts                      # price hikes, unusual receipts, duplicates
+./board receipt digest                      # last 7 days vs the 7 before
+./board receipt view receipt.html           # standalone Price Book screen (searchable)
+```
+
+- Name variants are merged for you: たまご / 玉子 / 卵 / eggs are one item,
+  full-width and spacing differences included. Per-piece prices are shown
+  when the pack size is in the name (10玉 → ¥25 each).
+- Quality gate: items − discount must equal the receipt total, or nothing
+  is imported and the difference is shown. Re-imports never duplicate.
+- Cash purchases included — the hole card statements can't see.
+- Currencies: set `"currency":"USD"` on the receipt. Omit it and the
+  amount stays JPY, so old ledgers do not change. `--currency USD` or
+  `BOARD_CURRENCY` applies only when JSON has no currency. Precedence is
+  JSON, then `--currency`, then `BOARD_CURRENCY`, then JPY. JPY/KRW are
+  whole numbers (`258` → ¥258); USD/EUR/GBP and other codes are decimals
+  stored as minor units (`2.98` → $2.98 or €2.98, `1234.56` → $1,234.56).
+  An invalid code is an error and that import is not saved. List totals,
+  cheapest, summary, alerts, and digest are grouped per currency and never
+  added or compared across currencies.
+- The ledger lives at `~/.board-receipt-ledger.json`
+  (override with `BOARD_RECEIPT_LEDGER`). Output `--lang ja` / `--lang en`.
+
+底値帳（`board receipt`）は単体で使えるアプリです。**撮るだけ**で、Museが品目を
+構造化し、CLIが合計照合（合わないレシートは差額を示して拒否）・底値・
+値上げ検知を持ちます。たまご/玉子/卵の表記ゆれは名寄せされ、
+「どの店で買うと1回いくら安いか」が数字で出ます。現金払いも含むので、
+カード明細では見えない支出まで残ります。通貨はJSONの`currency`です（無い場合はJPYなので、通貨の無い古い台帳はそのままです）。importの`--currency`と環境変数`BOARD_CURRENCY`は、JSONに通貨が無いときの既定です（優先順位: JSON、`--currency`、`BOARD_CURRENCY`、JPY）。JPY/KRWは整数（258 → ¥258）、USD/EUR/GBPなどは小数第2位（2.98 → $2.98、1234.56 → $1,234.56）で、内部は最小単位の整数です。不正な通貨コードはエラーになり、その取り込みは保存しません。list・底値・summary・alerts・digestの合計は通貨ごとに分かれ、異なる通貨を足したり比べたりしません。
+
+## 🎙 Promise Notes / 約束メモ (`board voice`) — a standalone app
+
+**Just speak.** The thought you have in the kitchen, the promise you make
+on the phone, the idea in the shower — say it to Muse, and it lands in a
+ledger that can answer "what did I promise last week?" months later.
+
+Before: a voice note you never replay, a promise you half-remember.
+After:
+
+```text
+$ board voice todos
+[ ] ⚠期限超過 卵と牛乳を買う  (#1-1 2026-12-10 期限 2026-12-15)
+[ ] ・7日以上放置 voice試作を作る  (#2-1 2026-12-10)
+未完了: 2件
+
+$ board voice weekly
+# 週次振り返り 2026-12-12〜2026-12-18: 記録5件（前週2件）
+- よく出たタグ: #家事×3 #仕事×2
+- 約束: 未完了2件（期限超過1件・7日以上放置1件）／今週の記録で完了1件
+```
+
+A chat app remembers the conversation. This remembers the *commitments* —
+with deadlines, staleness warnings, and a weekly review that shows what
+you actually talked about, not what you meant to write down.
+
+```sh
+# Hand Muse a voice note. It can write structured JSON:
+# {"date":"2026-12-16","title":"買い物メモ","text":"冷蔵庫の卵が残り2個…",
+#  "tags":["家事"],"todos":[{"text":"卵と牛乳を買う","due":"2026-12-20"}]}
+# …or you can skip JSON entirely and import the transcript as-is:
+./board voice import notes.md               # text/Markdown/JSON/JSONL, several files, or -
+./board voice search 卵 買い物               # AND search over text, titles, tags
+./board voice todos                         # open promises, overdue & stale first
+./board voice done 1 1                      # mark a promise done
+./board voice weekly                        # 7-day review: entries, tags, promises
+./board voice digest                        # today's digest (or digest YYYY-MM-DD)
+./board voice view voice.html               # standalone Promise Notes screen (search + tag filters)
+```
+
+- Zero-format input: plain transcripts import directly; `- [ ]` lines
+  become promises and `#tags` become tags automatically.
+- Promises carry optional due dates; overdue and 7-day-stale ones are
+  flagged before they become apologies.
+- Re-importing the same text does not create duplicates.
+- The ledger lives at `~/.board-voice-ledger.json`
+  (override with `BOARD_VOICE_LEDGER`). Output `--lang ja` / `--lang en`.
+
+約束メモ（`board voice`）は単体で使えるアプリです。**話すだけ**で、Museが文字起こし・
+要約・約束抽出をして、CLIが台帳・全文検索・未完了の約束一覧・週次
+振り返りを持ちます。期限超過と7日以上放置の約束は先に表示されるので、
+「言ったのに忘れてた」が起きません。文字起こしテキストやMarkdownを
+そのまま渡しても取り込めます（`- [ ]`行は約束、`#タグ`はタグ）。
+
+## 🗓 Who's In? / 幹事ノート (`board meet`) — a standalone app
+
+**Who hasn't replied yet?** That's the question that makes organizing
+miserable — not counting votes, but chasing silence. board meet keeps
+candidates, members, and yes/maybe/no replies in a ledger, names the
+non-responders with deadline warnings, and drafts the nudge for you.
+
+```sh
+./board meet new --title "Year-end party" \
+  --candidates "2026-12-20 19:00,2026-12-21 19:00" \
+  --members "Tanaka,Sato*,Suzuki" --deadline 2026-12-19   # * = required
+./board meet answer 1 Tanaka "yes,no"      # ○×△ / o,x,- / free text via Muse
+./board meet import 1 poll.csv             # poll-site CSV or JSON
+./board meet pending                       # who hasn't replied, deadline warnings
+./board meet nudge 1                       # ready-to-paste reminder text
+./board meet decide 1                      # best date, required vetoes applied, with reasons
+./board meet confirm 1 2 && ./board meet announce 1   # confirmation message
+./board meet ics 1 party.ics               # calendar file
+./board meet view meet.html                # standalone Who's In? screen (searchable)
+```
+
+A date a required member said no to is excluded automatically, and
+`decide` shows its reasoning (yes/maybe counts, vetoes, who is still
+missing) instead of just a winner. The ledger lives at
+`~/.board-meet-ledger.json` (override with `BOARD_MEET_LEDGER`).
+
+幹事ノート（`board meet`）は単体で使えるアプリです。日程調整で一番つらい「誰から回答が来ていないか」を
+名指しで表示し、催促文まで作ります。必須の人が×の日は自動で除外され、
+確定判定は理由つき。調整さん風CSVの取り込み、確定連絡文、カレンダー用
+.ics、画面HTMLまで一通りあります。
+
+## 💧 Leak Check / 漏れチェック (`board leak`) — a standalone app
+
+**How much is leaking per year, in actual money?** Forgotten
+subscriptions, quiet price hikes on recurring charges, double charges,
+and grocery items that crept up 20% — board leak cross-checks your card
+ledger and receipt ledger and annualizes every leak it finds.
+
+```sh
+./board leak                # annual leakage total first, then the breakdown
+./board leak subs           # subscriptions by yearly cost, next charge dates
+./board leak hikes          # recurring-charge and receipt-item price hikes
+./board leak dupes          # suspected double charges
+./board leak view leak.html # standalone Leak Check screen
+```
+
+Every finding comes with a next action ("cancel or downgrade", "ask for
+a refund"), and amounts are kept separate per currency. It reads the
+`board card` and `board receipt` ledgers — import those first and leak
+does the rest. No bank login, nothing leaves your machine.
+
+漏れチェック（`board leak`）は単体で使えるアプリです。サブスク年額・定期課金の値上げ・二重払い
+疑い・レシート品目の値上げを年間換算し、「年いくら漏れているか」を冒頭に
+金額で示します。各項目に次にやることつき。カード台帳とレシート台帳を
+取り込んでおくだけで、照合はCLIがやります。
+
+## 👁 Change Watch / 変化ウォッチ (`board watch`) — a standalone app
+
+**The CLI watches; Muse reads the meaning.** Prices, stock, terms,
+deadlines, new posts — you can't check every day, but you want to know
+when something changes. board watch compares the URLs *you* specify
+against last time and reports only the meaningful difference.
+
+```sh
+./board watch add https://example.com/feed.xml --name "Example feed"
+./board watch add https://example.com/price.json --json-path data.price
+./board watch add https://example.com/news --keyword "release"
+./board watch check          # meaningful diffs only; first run saves the baseline
+./board watch history        # when did it change?
+./board watch view watch.html  # standalone Change Watch screen
+```
+
+Feed entries, JSON value changes, and added/removed lines — normalized
+so ads and timestamps don't cry wolf. Only your URLs, no crawling,
+checks run when you ask. The ledger lives at
+`~/.board-watch-ledger.json` (override with `BOARD_WATCH_LEDGER`).
+
+変化ウォッチ（`board watch`）は単体で使えるアプリです。指定URLのRSS・JSON・ページを前回と比較し、
+意味のある差分だけ報告します。キーワード絞り込みとJSONパス指定で見たい
+部分だけ監視でき、変化履歴も残ります。自動巡回はせず、確認は明示実行のみ。
+
+## Also included: Card statements (`board card`)
 
 Import credit-card statements and usage notifications into a local ledger —
 no bank login, and card numbers are never asked for or stored (anything that
@@ -35,7 +318,47 @@ looks like a 13–19 digit card number is masked automatically).
 ローカル台帳に取り込んで月別サマリーや定期課金・サブスク検知ができます。
 銀行ログインやカード番号は不要で、番号らしい数字列は自動でマスクされます。
 
-## Rakuten ROOM (`board room`)
+## Internal DB: numbers controlled by SQLite (`board db`)
+
+Aggregates, cheapest prices, and leak detection should not depend on an LLM
+doing arithmetic. `board db migrate` copies the receipt / card / voice / meet / watch JSON ledgers
+into SQLite (`~/.board.db`, override with `BOARD_DB`), storing every amount
+as an integer in minor units (¥258, $2.58 = 258). The JSON ledgers stay
+untouched, and after migration every ledger save syncs to the DB
+automatically (only when the DB exists). Analysis numbers then come from
+SQL queries, and `--json` gives Muse machine-readable output to quote
+instead of computing.
+
+```sh
+./board db migrate                       # JSON ledgers -> SQLite (idempotent)
+./board db status                        # counts, per-currency totals, sync state
+./board db analyze --by store            # also: month / item / category / merchant
+./board db analyze --by item --month 2026-12 --json
+./board db cheapest eggs --json          # cheapest store, latest price, gap to best
+./board db leak --json                   # leak detection computed from DB rows
+./board db export --receipt-out receipts.json --card-out card.json
+
+# Daily records are text-only: Muse structures one line, the DB holds
+# the numbers (due dates, counts, amounts). Tasks/schedules/watch history
+# also migrate from the voice / meet / watch ledgers and auto-sync.
+./board db add task "Buy eggs" --due 2026-12-20
+./board db add warranty "Fridge warranty" --due 2027-01-31 --amount 120 --currency USD
+./board db add stock "Eggs" --qty 10 --due 2026-12-25
+./board db due --days 7 --json          # overdue + due soon, days-left from SQL
+./board db pending --json               # who has not answered (meet)
+./board db summary --json               # counts / overdue / warranty annual totals
+```
+
+数字はDBで制御します。`board db migrate` でレシート／カード台帳JSONを
+SQLite（`~/.board.db`）へ移行し、金額は最小単位の整数で保存します。
+台帳JSONはそのまま残り、移行後は各台帳の保存で自動同期します。
+集計・底値・漏れ検知の数字はSQLクエリの結果で、`--json` 出力を
+Museに引用させる形にしてください（暗算させない）。
+日常の記録（約束・予定・保証/契約・在庫・監視履歴）もテキスト1行で
+同じDBに入ります。Museが種類・期限・金額・数量に構造化し、期限・件数・
+金額はDBが正確に持ちます。
+
+## Also included: Rakuten ROOM (`board room`)
 
 Pick products to introduce, draft the post text, and keep a ledger of what
 you posted. Posting itself is manual — this only prepares drafts and
