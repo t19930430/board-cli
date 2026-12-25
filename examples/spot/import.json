@@ -1,0 +1,35 @@
+[
+  {
+    "handle": "truck.example",
+    "name": "例キッチンカー",
+    "category": "kitchen-car",
+    "area": "東京",
+    "priority": 5,
+    "posts": [
+      {
+        "url": "https://www.instagram.com/p/EXAMPLE/",
+        "posted_at": "2026-12-24",
+        "caption_excerpt": "明日は東京駅前で11時から出店します",
+        "events": [
+          {
+            "date": "2026-12-26",
+            "place": "東京駅前",
+            "address": "東京都千代田区丸の内1丁目",
+            "lat": 35.6812,
+            "lng": 139.7671,
+            "hours": "11:00-15:00",
+            "note": "売り切れ次第終了",
+            "image_url": "https://example.com/event.jpg"
+          }
+        ],
+        "image_url": "https://example.com/post.jpg"
+      }
+    ],
+    "opening_hours": "11:00-22:00",
+    "image_url": "https://example.com/shop.jpg",
+    "evidence_url": "https://www.instagram.com/truck.example/",
+    "evidence_type": "instagram-profile",
+    "name_match": true,
+    "address_match": true
+  }
+]

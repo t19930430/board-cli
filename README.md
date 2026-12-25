@@ -46,7 +46,7 @@ board CLIはその相方です。忘れず、丸めず、全ての数字を照�
    **"install it"**. Muse fetches the binary and wires it up as a skill.
    One install brings all five apps; you only ever open the ones you use.
 2. **Check it worked:** ask Muse to run `board --version`. You should see
-   something like `board-cli 0.9.0`. Then `board --help` — the top lists
+   something like `board-cli 0.10.0`. Then `board --help` — the top lists
    the five apps. If either fails, tell Muse "boardが動くか確認して /
    check that board runs" and let it fix the wiring; you never need to
    build anything yourself.
@@ -68,7 +68,7 @@ board CLIはその相方です。忘れず、丸めず、全ての数字を照�
 
 インストール: GitHubリンクをClaudeに貼って「install it」と言うだけです。
 1回のインストールで5アプリ全部が入り、使うものだけ開けば大丈夫です。
-成功確認は `board --version`（`board-cli 0.9.0` のように出ればOK）と
+成功確認は `board --version`（`board-cli 0.10.0` のように出ればOK）と
 `board --help`（冒頭に5アプリが並びます）。
 最初は1つ選んで始めてください。日程調整なら `board meet`、
 漏れが気になるなら `board leak`（台帳が空でも次に取り込むものを案内します）、
@@ -91,6 +91,7 @@ JSONを手書きする必要はありません。読み取りと変換はClaude�
 | 🗓 Who's In? / 幹事ノート | "Convert these chat replies into board meet answers (yes/maybe/no per candidate) and record them. Leave anyone ambiguous as pending and tell me who they are." | 「このLINEの返信をboard meetの回答（候補ごとに○△×）に変換して記録して。曖昧な人は保留のままにして、誰か教えて」 |
 | 💧 Leak Check / 漏れチェック | "Run `board leak` and tell me the yearly total first, then the biggest leaks in order with what to do about each." | 「board leakで年間の漏れ総額を先に出して、大きい順に次にやることと一緒に教えて」 |
 | 👁 Change Watch / 変化ウォッチ | "Register this URL in board watch and check it once now so the baseline is saved. Tell me only the meaningful changes." | 「このURLをboard watchに登録して、基準保存のために今1回checkして。意味のある変化だけ教えて」 |
+| 🚚 Favorite Spots / お気に入り店 | "Register this Instagram food truck in board spot. Every morning, get my current location into `board spot location set`, check the accounts from `board spot due-check` on Instagram (posts with images and captions included), import their opening info with place coordinates, refresh nearby picks via `board spot nearby prompt`, and show me the `board spot view` screen with this week's openings, Instagram posts, and nearby picks with Google Maps links and distances from where I am." | "「このInstagramのキッチンカーをboard spotに登録して。毎朝、現在地をboard spot location setに入れて、board spot due-check の店をInstagramで確認して投稿（画像・キャプション要約）と出店情報を場所の座標つきで取り込み、board spot nearby promptで近隣おすすめも更新して、今週の出店・Instagram投稿・近くの良いお店を現在地からの距離とGoogle Mapリンクつきで画面（board spot view）で見せて」" |
 | Periodic checks / 定期確認 | "Every morning, run `board watch check`, `board meet pending`, and `board voice todos`, and only message me if something changed, someone is still silent near a deadline, or a promise is overdue." | 「毎朝、board watch check と board meet pending と board voice todos を確認して、変化があった時・期限が近いのに未回答の人がいる時・期限超過の約束がある時だけ教えて」 |
 
 ---
@@ -286,6 +287,153 @@ checks run when you ask. The ledger lives at
 変化ウォッチ（`board watch`）は単体で使えるアプリです。指定URLのRSS・JSON・ページを前回と比較し、
 意味のある差分だけ報告します。キーワード絞り込みとJSONパス指定で見たい
 部分だけ監視でき、変化履歴も残ります。自動巡回はせず、確認は明示実行のみ。
+
+## 🚚 Favorite Spots / お気に入り店 (`board spot`) — Instagram food trucks & restaurants
+
+**Register the Instagram accounts you love; Muse tells you where they
+will be and which one to pick.** Kitchen cars post their schedule on
+Instagram and nowhere else — this app keeps those posts as a ledger of
+dates, places, and map pins, then ranks recommendations by how soon
+they open, how far they are from home, your favorite rating, and how
+long since you last went.
+
+The CLI never accesses Instagram (no scraping, no login). Muse reads
+posts through the official Instagram connector and imports them — no
+transcription needed: `board spot collect` prints the exact auto-fetch
+procedure with the due accounts, their known post URLs, and the fetch
+start date filled in from the ledger, and `board spot import` accepts
+the connector's raw output (`social_posts_v1`) directly, converting
+post URL / date / caption opening mechanically (registered accounts
+only; known posts are skipped so hand-written summaries survive).
+Muse then reads only the new captions and adds opening info
+(date / place / address / coordinates / hours) as a small events JSON
+on the same post URLs. `board spot import --dry-run` validates without
+saving. Place coordinates come from a Places lookup or a
+Google Maps link you paste — unknown coordinates stay blank, never guessed.
+
+Registration is evidence-gated: a spot only counts as verified (and
+appears in events / recommendations / digest / due-check) when the
+evidence set passes — evidence URL + type + name match + address match.
+Registering without evidence leaves the spot **unverified and excluded**
+from picks and schedule until it is verified. Evidence is recorded
+(type, URL, date) so `board spot audit` can re-check it later; note the
+name/address match is the registrant's attestation, and
+official-website / listing evidence accepts any https host — the gate
+checks the shape of the evidence, it does not prove a site is official.
+
+```sh
+# Verified registration needs the evidence set (without it: unverified, excluded)
+./board spot add @truck.example --name 例キッチンカー --category kitchen-car --area 東京 --priority 5 \
+    --evidence-type instagram-profile \
+    --evidence-url https://www.instagram.com/truck.example/ --name-match --address-match
+./board spot location set --lat 35.6812 --lng 139.7671 --label 現在地 --accuracy-m 32
+                                      # current location (Muse reads the device
+                                      # location and passes it; CLI never fetches it).
+                                      # Distance base for nearby picks / events /
+                                      # recommendations / view. `location clear` deletes.
+./board spot nearby prompt            # prints the built-in nearby flow for Muse:
+                                      # location -> Places -> nearby import -> list/view
+./board spot nearby list --radius-km 3 --json   # nearby picks, distance from here
+./board spot home --name 自宅 --lat 35.6812 --lng 139.7671   # fallback distance base
+./board spot collect --json           # auto-fetch procedure + due accounts/known post URLs
+./board spot import posts.json        # raw connector output or structured JSON (--dry-run = validate only)
+./board spot events --days 7          # upcoming openings, distance + Google Maps link
+./board spot recommend --days 7       # ranked picks with reasons
+./board spot event revive @truck.example --date 2026-12-26 --place 東京駅前 --url <post URL>
+                                      # the ONLY way to revive a cancelled opening
+./board spot visited @truck.example --rating 5
+./board spot digest --json            # periodic report: events + picks + due checks
+./board spot due-check --json         # stale checks (envelope JSON, non-zero exit when attention needed)
+./board spot audit --json             # full ledger audit (spots/candidates/nearby/events; non-zero exit on findings)
+./board spot visits                   # visit history, newest first
+./board spot schedule                 # prints the Muse periodic-run instruction
+./board spot view spot.html           # standalone screen with embedded Google Maps
+```
+
+Cancelled openings never come back through `import` or `event add` —
+re-importing the original post keeps the cancellation, and the
+cancellation's source URL and status history are preserved in the
+ledger. Reviving requires the explicit `event revive` operation above.
+Place-name variants (e.g. 東京駅前 vs 東京駅 前) produce a conflict
+warning instead of silently creating a ghost opening. Import warns on
+unknown fields and type mismatches instead of silently dropping them,
+and imports `visits` too. A ledger with only unverified candidates
+reports `candidates_only` (due-check / recommend), not "ok" / "no spots".
+
+Built in, no wiring needed: current location, Instagram posts, and nearby
+picks are part of the default flow. `board spot schedule` prints the full
+periodic instruction (device location -> `location set`, Instagram posts
+with image/caption -> `import`, Places nearby -> `nearby import`, then
+`digest` + `view`); the generated screen shows favorite updates, an
+Instagram posts grid (image / date / caption / post link, verified shops
+only), nearby picks ranked by distance from your current location and
+rating, the schedule, and registered shops. Location is stored only in
+the local ledger and can be removed with `board spot location clear`;
+the CLI itself never fetches location, Instagram, or Places data.
+
+Periodic use: ask Muse to run every morning — `board spot collect`
+lists stale accounts with the full fetch procedure, Muse reads those
+Instagrams via the connector, imports the raw output, extracts opening
+info from new captions, then reports `board spot digest` (next 7 days +
+top picks with map links and distances). The digest is a peek/ack diff: notify only
+when `should_notify` is true (new, cancelled, changed, or vanished
+openings, or a check coming due again), then record `--ack` after
+sending. Silence means "no diff since the last ack" — it does not by
+itself prove the check ran successfully, so the runner must report
+accounts it could not read instead of acking them.
+`board spot schedule` prints that instruction verbatim.
+The ledger lives at `~/.board-spot-ledger.json` (override with
+`BOARD_SPOT_LEDGER`). Sample import JSON: `examples/spot/import.json`
+(it carries the evidence fields; replace them with evidence you
+actually checked, or the spot imports as unverified).
+
+お気に入り店（`board spot`）: Instagramで見つけたキッチンカー・飲食店を登録すると、
+出店情報（いつ・どこで・何時から）を台帳に残し、基準地点からの距離と
+Google Mapリンクつきで「今週どこに行くか」をおすすめ順に出します。
+登録は証拠ゲート付きです。証拠一式（証拠URL＋種別＋店名一致＋住所一致）が
+検証を通った店だけが確認済みとして予定・おすすめ・digest・定期確認に出ます。
+証拠なしで登録した店は未確認として除外されます（店名・住所一致は登録者の
+自己申告であり、公式サイト・掲載ページの証拠は任意のhttpsホストを受け付ける
+ため、公式であること自体の証明ではありません）。
+Instagramの読み取りはClaudeが公式コネクタで行います。`board spot collect` が対象店・既知投稿URL・取得開始日入りの自動取得手順を出し、コネクタの生出力は転記せず `board spot import` にそのまま渡せます（登録済み店のみ・既知投稿は要約を守って除外）。出店情報だけ新着キャプションから events JSON で後付けします。
+CLI自体はInstagramへアクセスしません（スクレイピングなし）。
+場所の緯度経度はPlaces検索かGoogle Mapsリンクから入れ、不明なものは空欄のままです。
+中止した出店は import / event add では復活しません（元投稿の再importでも
+中止を維持し、中止の根拠URLとstatus履歴は台帳に残ります）。復活は
+`board spot event revive` の専用操作のみです。場所の表記ゆれは競合警告を出し、
+importの未知フィールド・型違いも無言で捨てず警告します（visitsも取り込みます）。
+候補だけの台帳は due-check / recommend で `candidates_only` と言い分けます。
+定期実行は `board spot schedule` の指示文をClaudeに設定してください（中身は collect 経由の自動取得）
+（毎朝、確認が古い店だけ読んで取り込み、digestの差分 should_notify が
+true の時だけ知らせて --ack する。静かな日は「前回ackから差分なし」という
+意味で、確認自体の成功保証ではありません。読めなかった店は報告に含めます）。
+台帳棚卸しは `board spot audit --json`（登録店・候補・nearby・出店の全数、
+所見があれば非ゼロ終了）です。
+
+## 🛡 Guard / 見張り (`board guard`) — missing, totals, rejection
+
+**AI is good at remembering what happened; it cannot notice what did
+not happen.** Guard keeps expectations in a ledger and reports what is
+overdue, counts every ledger in full (no recall, no mental arithmetic),
+and demonstrates the rejection gate that keeps duplicates and
+total-mismatched receipts out of your records.
+
+```sh
+./board guard expect add --name 給与明細 --every-days 30 --last 2026-11-01
+./board guard seen 給与明細 2026-12-01   # record that it arrived
+./board guard check                      # overdue expectations, days late (non-zero exit)
+./board guard audit --json               # full-population counts/totals across ledgers
+./board guard demo                       # missing + duplicate/mismatch rejection, live
+```
+
+見張り（`board guard`）: 「来るはずが来ない」はプロンプトに出てこないので、
+期待を台帳に置いて遅れ日数つきで検知します（`expect add` / `seen` / `check`、
+遅れがあれば非ゼロ終了）。`audit --json` は receipt/voice/meet/spot 台帳全部を
+全数集計し、Museは暗算せずこの出力を引用します。重複・合計不一致は台帳に
+入れない拒否ゲートは `demo` で実証できます（同じレシート3回で合計不変、
+合計不一致は差額つきで拒否）。台帳は `~/.board-guard-ledger.json`
+（`BOARD_GUARD_LEDGER` で変更可）。定期実行は毎朝 `board guard check` を回し、
+遅れがある時だけ知らせる形を推奨します。
 
 ## Also included: Card statements (`board card`)
 
